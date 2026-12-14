@@ -1,0 +1,17 @@
+# Бинарные и сгенерированные файлы
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Инструменты
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# История расчётов и прочие артефакты
+*.csv
+!tests/data/*.csv
