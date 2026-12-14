@@ -25,7 +25,7 @@ class RgbLabTests(unittest.TestCase):
         for rgb, expected in KNOWN_LAB.items():
             with self.subTest(rgb=rgb):
                 actual = rgb_to_lab(rgb)
-                for got, want in zip(actual, expected):
+                for got, want in zip(actual, expected, strict=True):
                     self.assertAlmostEqual(got, want, delta=1e-3)
 
     def test_round_trip(self):
@@ -73,7 +73,7 @@ class CmykTests(unittest.TestCase):
         for rgb in ((255, 0, 0), (10, 200, 30), (128, 64, 32)):
             with self.subTest(rgb=rgb):
                 back = cmyk_to_rgb(rgb_to_cmyk(rgb))
-                for got, want in zip(back, rgb):
+                for got, want in zip(back, rgb, strict=True):
                     self.assertAlmostEqual(got, want, delta=1e-6)
 
 

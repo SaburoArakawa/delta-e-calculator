@@ -7,18 +7,18 @@ ICC-профилей -- см. примечание в :func:`cmyk_to_rgb`.
 
 from __future__ import annotations
 
-from typing import Sequence, Tuple
+from collections.abc import Sequence
 
 #: Белая точка D65 для наблюдателя 2°.
-WHITE_D65: Tuple[float, float, float] = (0.95047, 1.00000, 1.08883)
+WHITE_D65: tuple[float, float, float] = (0.95047, 1.00000, 1.08883)
 
 # Константы из стандарта CIELAB:
 # epsilon = (6/29)^3, kappa = (29/3)^3.
 _EPSILON = 216 / 24389  # ≈ 0.008856
 _KAPPA = 24389 / 27  # ≈ 903.3
 
-_RGB = Tuple[float, float, float]
-_LAB = Tuple[float, float, float]
+_RGB = tuple[float, float, float]
+_LAB = tuple[float, float, float]
 
 
 def clamp(value: float, low: float, high: float) -> float:
@@ -45,7 +45,7 @@ def rgb_to_xyz(rgb: Sequence[float]) -> _RGB:
     return x, y, z
 
 
-def xyz_to_rgb(xyz: Sequence[float]) -> Tuple[int, int, int]:
+def xyz_to_rgb(xyz: Sequence[float]) -> tuple[int, int, int]:
     """XYZ (D65) -> sRGB (0..255), с округлением и отсечением по гамме."""
     x, y, z = xyz
     r = x * 3.2404542 + y * -1.5371385 + z * -0.4985314
@@ -65,7 +65,7 @@ def _f_inv(t: float) -> float:
 
 def xyz_to_lab(xyz: Sequence[float], white: Sequence[float] = WHITE_D65) -> _LAB:
     """XYZ -> CIELAB для заданной белой точки (по умолчанию D65)."""
-    fx, fy, fz = (_f(c / w) for c, w in zip(xyz, white))
+    fx, fy, fz = (_f(c / w) for c, w in zip(xyz, white, strict=True))
     return 116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)
 
 
@@ -84,7 +84,7 @@ def rgb_to_lab(rgb: Sequence[float]) -> _LAB:
     return xyz_to_lab(rgb_to_xyz(rgb))
 
 
-def lab_to_rgb(lab: Sequence[float]) -> Tuple[int, int, int]:
+def lab_to_rgb(lab: Sequence[float]) -> tuple[int, int, int]:
     """CIELAB (D65, 2°) -> sRGB (0..255). Вне gamut отсекается."""
     return xyz_to_rgb(lab_to_xyz(lab))
 
@@ -105,7 +105,7 @@ def cmyk_to_rgb(cmyk: Sequence[float]) -> _RGB:
     return 255 * (1 - c) * (1 - k), 255 * (1 - m) * (1 - k), 255 * (1 - y) * (1 - k)
 
 
-def rgb_to_cmyk(rgb: Sequence[float]) -> Tuple[float, float, float, float]:
+def rgb_to_cmyk(rgb: Sequence[float]) -> tuple[float, float, float, float]:
     """sRGB (0..255) -> CMYK (0..100%), наивная модель без ICC-профиля."""
     r, g, b = (clamp(x, 0.0, 255.0) / 255.0 for x in rgb)
     k = 1 - max(r, g, b)

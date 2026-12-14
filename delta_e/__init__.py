@@ -5,8 +5,8 @@
 графический интерфейс на Tkinter (:mod:`delta_e.gui`).
 """
 
+from .conversions import lab_to_rgb, rgb_to_hex, rgb_to_lab
 from .core import delta_e_2000
-from .conversions import rgb_to_lab, lab_to_rgb, rgb_to_hex
 
 __version__ = "2.1.0"
 

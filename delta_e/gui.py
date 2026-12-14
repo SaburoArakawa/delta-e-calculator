@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import csv
 import tkinter as tk
+from collections.abc import Sequence
 from tkinter import colorchooser, filedialog, messagebox, ttk
-from typing import List, Optional, Sequence, Tuple
 
 from .conversions import (
     cmyk_to_rgb,
@@ -40,7 +40,7 @@ class ProfessionalDeltaE2000Calculator:
     """Главное окно калькулятора CIEDE2000."""
 
     #: Подписи и диапазоны полей для каждого цветового пространства.
-    ENTRY_RANGES: dict[str, List[Tuple[str, float, float]]] = {
+    ENTRY_RANGES: dict[str, list[tuple[str, float, float]]] = {
         "LAB": [
             ("L* (светлота 0-100):", 0.0, 100.0),
             ("a* (красно-зелёный -128-127):", -128.0, 127.0),
@@ -59,7 +59,7 @@ class ProfessionalDeltaE2000Calculator:
         ],
     }
 
-    DEFAULTS: dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
+    DEFAULTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         "LAB": (("50.0", "0.0", "0.0"), ("55.0", "10.0", "10.0")),
         "RGB": (("100", "150", "200"), ("120", "180", "90")),
         "CMYK": (("20", "40", "60", "10"), ("30", "50", "70", "20")),
@@ -89,10 +89,23 @@ class ProfessionalDeltaE2000Calculator:
     }
 
     #: Диапазоны для проверки при расчёте.
-    CHECK_RANGES: dict[str, List[Tuple[float, float, str]]] = {
-        "LAB": [(0.0, 100.0, "Светлота (L*)"), (-128.0, 127.0, "Координата a*"), (-128.0, 127.0, "Координата b*")],
-        "RGB": [(0.0, 255.0, "Красный канал (R)"), (0.0, 255.0, "Зелёный канал (G)"), (0.0, 255.0, "Синий канал (B)")],
-        "CMYK": [(0.0, 100.0, "Голубой (C)"), (0.0, 100.0, "Пурпурный (M)"), (0.0, 100.0, "Жёлтый (Y)"), (0.0, 100.0, "Чёрный (K)")],
+    CHECK_RANGES: dict[str, list[tuple[float, float, str]]] = {
+        "LAB": [
+            (0.0, 100.0, "Светлота (L*)"),
+            (-128.0, 127.0, "Координата a*"),
+            (-128.0, 127.0, "Координата b*"),
+        ],
+        "RGB": [
+            (0.0, 255.0, "Красный канал (R)"),
+            (0.0, 255.0, "Зелёный канал (G)"),
+            (0.0, 255.0, "Синий канал (B)"),
+        ],
+        "CMYK": [
+            (0.0, 100.0, "Голубой (C)"),
+            (0.0, 100.0, "Пурпурный (M)"),
+            (0.0, 100.0, "Жёлтый (Y)"),
+            (0.0, 100.0, "Чёрный (K)"),
+        ],
     }
 
     def __init__(self, root: tk.Tk) -> None:
@@ -298,12 +311,12 @@ class ProfessionalDeltaE2000Calculator:
 
     def _create_color_entries(
         self, parent: ttk.Frame, column: int, title: str, defaults: Sequence[str]
-    ) -> List[ttk.Entry]:
+    ) -> list[ttk.Entry]:
         ranges = self.ENTRY_RANGES[self.color_space_var.get()]
         frame = ttk.LabelFrame(parent, text=title, padding=10)
         frame.grid(row=0, column=column, padx=5, pady=5, sticky=tk.N)
 
-        entries: List[ttk.Entry] = []
+        entries: list[ttk.Entry] = []
         for i, (label, low, high) in enumerate(ranges):
             ttk.Label(frame, text=label).grid(row=i, column=0, sticky=tk.W, pady=2)
             entry = ttk.Entry(frame, width=12, validate="key")
@@ -379,17 +392,17 @@ class ProfessionalDeltaE2000Calculator:
         else:
             values = [f"{x:.1f}" for x in rgb_to_cmyk((r, g, b))]
 
-        for entry, value in zip(entries, values):
+        for entry, value in zip(entries, values, strict=True):
             entry.delete(0, tk.END)
             entry.insert(0, value)
 
     def swap_colors(self) -> None:
         vals1 = [e.get() for e in self.entries1]
         vals2 = [e.get() for e in self.entries2]
-        for entry, value in zip(self.entries1, vals2):
+        for entry, value in zip(self.entries1, vals2, strict=True):
             entry.delete(0, tk.END)
             entry.insert(0, value)
-        for entry, value in zip(self.entries2, vals1):
+        for entry, value in zip(self.entries2, vals1, strict=True):
             entry.delete(0, tk.END)
             entry.insert(0, value)
 
@@ -441,16 +454,16 @@ class ProfessionalDeltaE2000Calculator:
 
     def _read_values(
         self, entries: Sequence[ttk.Entry], color_num: int
-    ) -> List[float]:
+    ) -> list[float]:
         space = self.color_space_var.get()
         return [
             self.validate_input(entry.get(), low, high, name, color_num)
-            for entry, (low, high, name) in zip(entries, self.CHECK_RANGES[space])
+            for entry, (low, high, name) in zip(entries, self.CHECK_RANGES[space], strict=True)
         ]
 
     def _collect_colors(
         self,
-    ) -> Tuple[Sequence[float], Sequence[float], Sequence[float], Sequence[float]]:
+    ) -> tuple[Sequence[float], Sequence[float], Sequence[float], Sequence[float]]:
         """Прочитать поля и вернуть (lab1, lab2, rgb1, rgb2)."""
         space = self.color_space_var.get()
         values1 = self._read_values(self.entries1, 1)
@@ -521,17 +534,20 @@ class ProfessionalDeltaE2000Calculator:
             r = round(rgb1[0] + (rgb2[0] - rgb1[0]) * ratio)
             g = round(rgb1[1] + (rgb2[1] - rgb1[1]) * ratio)
             b = round(rgb1[2] + (rgb2[2] - rgb1[2]) * ratio)
-            canvas.create_line(
-                x, 0, x, height, fill=f"#{max(0, min(255, r)):02x}{max(0, min(255, g)):02x}{max(0, min(255, b)):02x}"
+            color = (
+                f"#{max(0, min(255, r)):02x}"
+                f"{max(0, min(255, g)):02x}"
+                f"{max(0, min(255, b)):02x}"
             )
+            canvas.create_line(x, 0, x, height, fill=color)
 
     # ------------------------------------------------------------ прокрутка
 
-    def _bind_wheel(self, _event: Optional[tk.Event] = None) -> None:
+    def _bind_wheel(self, _event: tk.Event | None = None) -> None:
         for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
             self._scroll_canvas.bind_all(sequence, self._on_mousewheel)
 
-    def _unbind_wheel(self, _event: Optional[tk.Event] = None) -> None:
+    def _unbind_wheel(self, _event: tk.Event | None = None) -> None:
         for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
             self._scroll_canvas.unbind_all(sequence)
 

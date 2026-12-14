@@ -5,8 +5,8 @@ import io
 import unittest
 
 from delta_e.cli import main
-from delta_e.core import delta_e_2000
 from delta_e.conversions import cmyk_to_rgb, rgb_to_lab
+from delta_e.core import delta_e_2000
 
 
 def run_cli(argv):
@@ -29,7 +29,9 @@ class CliTests(unittest.TestCase):
         expected = delta_e_2000(rgb_to_lab((255, 0, 0)), rgb_to_lab((0, 0, 255)))
         self.assertIn(f"{expected:.4f}", output)
 
-        _code, output = run_cli(["--cmyk1", "0", "100", "100", "0", "--cmyk2", "100", "0", "0", "0"])
+        _code, output = run_cli(
+            ["--cmyk1", "0", "100", "100", "0", "--cmyk2", "100", "0", "0", "0"]
+        )
         expected = delta_e_2000(
             rgb_to_lab(cmyk_to_rgb((0, 100, 100, 0))), rgb_to_lab(cmyk_to_rgb((100, 0, 0, 0)))
         )

@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import argparse
-from typing import List, Optional, Sequence
+from collections.abc import Sequence
 
-from .core import delta_e_2000
 from .conversions import cmyk_to_rgb, rgb_to_lab
+from .core import delta_e_2000
 
 _LAB_META = ("L*", "a*", "b*")
 _RGB_META = ("R", "G", "B")
@@ -55,7 +55,7 @@ def _extract(args: argparse.Namespace, number: int) -> Sequence[float]:
     raise SystemExit(f"не задан цвет {number}")  # pragma: no cover -- argparse гарантирует
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     lab1 = _extract(args, 1)
     lab2 = _extract(args, 2)
