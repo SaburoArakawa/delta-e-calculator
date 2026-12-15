@@ -38,7 +38,7 @@ python -m delta_e.gui
 delta-e-gui
 ```
 
-Либо старый файл-запускатор:
+Либо старый файл для запуска:
 
 ```bash
 python Delta_E_2000v2.py
